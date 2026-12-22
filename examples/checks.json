@@ -1,0 +1,126 @@
+[
+  {
+    "file": "balanced.csv",
+    "checks": [
+      {
+        "key": "frequencyHz",
+        "expected": 50,
+        "atol": 0.01
+      },
+      {
+        "key": "vufPct",
+        "expected": 0,
+        "atol": 0.01
+      },
+      {
+        "key": "sequence.positive.rms",
+        "expected": 230,
+        "atol": 0.01
+      },
+      {
+        "key": "dominant",
+        "expected": "ABC"
+      },
+      {
+        "key": "cycleScreen.events.length",
+        "expected": 0
+      }
+    ]
+  },
+  {
+    "file": "angle.csv",
+    "checks": [
+      {
+        "key": "phases.1.angleDeg",
+        "expected": -108,
+        "atol": 0.01
+      },
+      {
+        "key": "phases.1.rms",
+        "expected": 230,
+        "atol": 0.01
+      },
+      {
+        "key": "vufPct",
+        "expected": 7.0027,
+        "atol": 0.001
+      }
+    ]
+  },
+  {
+    "file": "low.csv",
+    "checks": [
+      {
+        "key": "phases.1.rms",
+        "expected": 184,
+        "atol": 0.01
+      },
+      {
+        "key": "vufPct",
+        "expected": 7.142857142857143,
+        "atol": 0.001
+      },
+      {
+        "key": "cycleScreen.events.0.phase",
+        "expected": "B"
+      }
+    ]
+  },
+  {
+    "file": "distortion.csv",
+    "checks": [
+      {
+        "key": "phases.0.thdPct",
+        "expected": 5.830951894845301,
+        "atol": 0.01
+      },
+      {
+        "key": "phases.2.harmonics.4",
+        "expected": 11.5,
+        "atol": 0.01
+      },
+      {
+        "key": "phases.2.harmonics.6",
+        "expected": 6.9,
+        "atol": 0.01
+      }
+    ]
+  },
+  {
+    "file": "reverse.csv",
+    "checks": [
+      {
+        "key": "vufPct",
+        "expected": null
+      },
+      {
+        "key": "dominant",
+        "expected": "ACB"
+      }
+    ]
+  },
+  {
+    "file": "dip.csv",
+    "checks": [
+      {
+        "key": "cycleScreen.events.length",
+        "expected": 1
+      },
+      {
+        "key": "cycleScreen.events.0.startMs",
+        "expected": 60,
+        "atol": 0.01
+      },
+      {
+        "key": "cycleScreen.events.0.endMs",
+        "expected": 120,
+        "atol": 0.01
+      },
+      {
+        "key": "cycleScreen.events.0.extremeV",
+        "expected": 138,
+        "atol": 0.01
+      }
+    ]
+  }
+]
