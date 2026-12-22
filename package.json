@@ -1,0 +1,14 @@
+{
+  "name": "phasorbench",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Offline three-phase voltage analysis for lab captures and teaching.",
+  "license": "MIT",
+  "main": "src/phasor.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "example": "node cli.js examples/angle.csv 50",
+    "bundle": "node tools/bundle.js"
+  }
+}

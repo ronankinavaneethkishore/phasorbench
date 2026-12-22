@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#122335">
+  <title>PhasorBench · Three-phase analysis</title>
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<header>
+  <div class="wrap mast">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>PhasorBench</div>
+    <div class="actions">
+      <button id="help" class="quiet">CSV guide</button>
+      <button id="open" class="solid">Import CSV</button>
+      <input type="file" hidden id="file" accept=".csv,.tsv,.txt,text/csv">
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="top">
+    <div><h1>Three-phase analysis</h1><p id="source">Synthetic recording</p></div>
+    <div class="actions export">
+      <button id="csv">Save CSV</button><button id="json">Results JSON</button>
+      <button id="print">Print report</button>
+    </div>
+  </div>
+  <div class="toolbar">
+    <div id="presets" role="group" aria-label="Synthetic examples"></div>
+    <div class="right">
+      <label for="frequency">Fit</label>
+      <select id="frequency"><option value="auto">Auto</option><option value="50">50 Hz</option><option value="60">60 Hz</option></select>
+      <button id="swap" aria-pressed="false">Swap B ↔ C</button>
+    </div>
+  </div>
+  <div id="error" role="alert" hidden></div>
+  <section id="lab">
+    <div class="sliders">
+      <label for="phase">B angle <output id="readPhase">−108°</output></label>
+      <input id="phase" type="range" min="-150" max="-90" value="-108" step="1">
+      <label for="level">B voltage <output id="readLevel">230 V</output></label>
+      <input id="level" type="range" min="100" max="265" value="230">
+      <button class="quiet" id="reset">Reset example</button>
+    </div>
+  </section>
+  <div id="results">
+    <section id="metrics" aria-label="Summary" aria-live="polite"></section>
+    <section class="charts">
+      <article class="scope">
+        <div class="chartTitle"><h2>Waveforms</h2><div id="legend"></div></div>
+        <canvas id="trace" role="img" aria-label="Voltage measured over time" tabindex="0"></canvas>
+        <div class="scopeFoot">
+          <span id="cursor"></span>
+          <select id="window" aria-label="Visible cycles"><option value="2">2 cycles</option><option value="4">4 cycles</option><option value="all">Full record</option></select>
+        </div>
+      </article>
+      <article class="card polar">
+        <div class="chartTitle"><h2>Phasors</h2><span id="relative"></span></div>
+        <canvas id="vectors" role="img" aria-label="Fundamental voltage phasors. Numerical data below."></canvas>
+        <div class="foot" id="polarFoot"></div>
+      </article>
+    </section>
+    <section class="interpret">
+      <div><h2 id="headline"></h2><p id="explain"></p></div>
+      <button class="quiet" id="learn">How it works</button>
+    </section>
+    <div id="warnings" role="status"></div>
+    <article class="card monitor">
+      <div class="chartTitle"><h2>Cycle-by-cycle screen</h2><button id="saveTrend">Cycle CSV</button></div>
+      <label>Reference <input type="number" id="nominal" min="0.01" max="1000000" step="any" value="230"> V RMS</label>
+      <p class="note">Separate events below 90% and above 110% of the reference. Time starts at sample zero.</p>
+      <div class="scroll"><div id="ribbon"></div></div>
+      <p id="eventStatus" aria-live="polite"></p>
+      <div class="scroll" id="eventList"></div>
+    </article>
+    <section class="tables">
+      <article class="card wide">
+        <div class="chartTitle"><h2>Phase measurements</h2><span id="order"></span></div>
+        <div class="scroll"><table>
+          <thead><tr><th>Phase</th><th>RMS</th><th>Fund.</th><th>Angle</th><th>THD</th><th>Residual</th></tr></thead>
+          <tbody id="phaseTable"></tbody>
+        </table></div>
+        <p class="note">RMS includes DC. Angles and symmetrical components use the fitted fundamental.</p>
+      </article>
+      <article class="card">
+        <div class="chartTitle"><h2>Sequence components</h2></div>
+        <table><thead><tr><th>Sequence</th><th>RMS</th><th>Angle</th></tr></thead><tbody id="sequenceTable"></tbody></table>
+      </article>
+    </section>
+    <details class="card spectrum">
+      <summary>Harmonic spectrum <span>RMS volts</span></summary>
+      <div class="scroll"><table id="harmonics"></table></div>
+    </details>
+  </div>
+  <footer><span>PhasorBench 0.2.0 · Offline analysis · No uploads</span><span>For education and steady-state studies only</span></footer>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="chartTitle"><h2 id="guideTitle">CSV guide</h2><button id="close">Close</button></div>
+  <div id="importInfo">
+    <p>For a spectral fit, use a steady recording of three simultaneous phase-to-neutral voltages in volts. Time must increase uniformly. Export raw samples from a simulator or use a saved example.</p>
+    <pre>time_s,Va,Vb,Vc
+0,325.27,-162.63,-162.63
+0.0003125,323.70,-134.24,-189.46
+...</pre>
+    <ul>
+      <li>Use <b>time_s</b> for seconds or <b>time_ms</b> for milliseconds. The four columns can be in any order.</li>
+      <li>Use a decimal point and comma, tab or semicolon delimiters. No missing samples, thousands separators or extra rows.</li>
+      <li>At least four periods and 64 samples, up to 2 seconds, 100,000 samples or 8 MiB. Sample at 360 Hz or faster. For 13 harmonics at 60 Hz, use at least 1,625 Hz.</li>
+    </ul>
+    <p>Drop a file anywhere in the window or choose Import CSV. Your file stays in this browser. Saved CSV exports use the displayed phase order.</p>
+  </div>
+  <div id="mathInfo" hidden>
+    <p><b>1. Estimate frequency.</b> Auto searches 45–65 Hz for a shared tone. For imported recordings, choose a fixed fit only when you know the frequency.</p>
+    <p><b>2. Fit the waveform.</b> Least squares estimates the DC level and harmonic sine and cosine coefficients. The plot uses the raw samples. The arrows use only the fundamental.</p>
+    <p><b>3. Check sequence.</b> Rotate B forward 120° and C backward 120°, then average with A to get V₁. Reverse those rotations for V₂. The direct average gives V₀.</p>
+    <p><b>4. Compare magnitudes.</b> VUF = 100 × |V₂| / |V₁|. A vanishing denominator makes the ratio undefined. Swapping B and C in software exchanges V₁ and V₂.</p>
+    <p><b>5. Check distortion.</b> THD divides the combined RMS of fitted harmonics 2 through H by fundamental RMS. Residual RMS measures what the fit missed. Noise, transients and aliasing can mislead the analysis.</p>
+    <p>These are educational estimates from one record. They cannot establish compliance, safety or physical wiring order.</p>
+  </div>
+</dialog>
+<script src="src/phasor.js"></script>
+<script src="src/examples.js"></script>
+<script src="src/events.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

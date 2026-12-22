@@ -1,0 +1,11 @@
+dist/
+node_modules/
+__pycache__/
+.venv/
+*.pyc
+.env
+.env.*
+.DS_Store
+Thumbs.db
+result.json
+local-captures/
